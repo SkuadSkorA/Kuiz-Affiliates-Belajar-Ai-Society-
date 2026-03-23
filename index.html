@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz Affiliate TikTok Shop | Belajar AI</title><style>
+:root{
+  --bg:#020617;
+  --card:#0f172a;
+  --line:#1f2937;
+  --accent:#38bdf8;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+  --success:#22c55e;
+  --danger:#ef4444;
+}
+
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(180deg,#020617,#0f172a);
+  color:var(--text);
+}
+
+.app{
+  max-width:420px;
+  margin:auto;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.header{
+  padding:18px;
+  border-bottom:1px solid var(--line);
+}
+
+.title{font-weight:bold;font-size:18px}
+.subtitle{font-size:12px;color:var(--muted)}
+
+.progress-wrap{height:6px;background:#111827}
+.progress{height:100%;width:0;background:var(--accent);transition:.3s}
+
+.content{flex:1;padding:16px}
+
+.level{
+  font-size:13px;
+  color:var(--accent);
+  margin-bottom:10px;
+  font-weight:bold;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  margin-bottom:14px;
+}
+
+.q{margin-bottom:10px;font-size:15px}
+
+.opts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.opt{
+  padding:12px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:#020617;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.opt.selected{
+  border-color:var(--accent);
+  background:#0c4a6e;
+}
+
+.footer{
+  padding:14px;
+  border-top:1px solid var(--line);
+}
+
+.btn{
+  width:100%;
+  padding:14px;
+  background:var(--accent);
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.result{padding:16px}
+.pass{color:var(--success)}
+.fail{color:var(--danger)}
+</style></head><body><div class="app"><div class="header">
+  <div class="title">Kuiz Affiliate TikTok Shop</div>
+  <div class="subtitle">Belajar AI Society</div>
+</div><div class="progress-wrap">
+  <div class="progress" id="progress"></div>
+</div><div class="content" id="content"></div><div class="footer">
+  <button class="btn" onclick="nextPage()">Seterusnya</button>
+</div></div><script>
+
+const quizData = [
+
+/* BEGINNER */
+{level:"BEGINNER",q:"1. Apa itu Affiliate TikTok Shop?",a:["Jual produk sendiri","Promosi produk orang & komisen","Buat live sahaja","Edit video"],c:1},
+{level:"BEGINNER",q:"2. Hook terbaik berlaku bila?",a:["Ending","3 saat pertama","Middle video","Caption"],c:1},
+{level:"BEGINNER",q:"3. Content paling basic convert?",a:["Dance","Review jujur","Gaming","Motivasi"],c:1},
+{level:"BEGINNER",q:"4. Produk viral biasanya?",a:["Random","Solve problem","Expensive","Old trend"],c:1},
+{level:"BEGINNER",q:"5. Target utama affiliate?",a:["Views sahaja","Sales & komisen","Follower","Like"],c:1},
+
+/* INTERMEDIATE */
+{level:"INTERMEDIATE",q:"6. CTR bermaksud?",a:["Click Through Rate","Content Trend Rate","Creative Target Reach","Conversion Rate"],c:0},
+{level:"INTERMEDIATE",q:"7. Retention penting kerana?",a:["Tambah follower","Boost watch time","Bagi like","Bagi komen"],c:1},
+{level:"INTERMEDIATE",q:"8. Conversion berlaku bila?",a:["View tinggi","Klik jadi pembelian","Like banyak","Share banyak"],c:1},
+{level:"INTERMEDIATE",q:"9. Strategi growth terbaik?",a:["1 video","Consistency + testing","Live sahaja","Follow trend"],c:1},
+{level:"INTERMEDIATE",q:"10. AI bantu dalam?",a:["Idea & video","Spam","Delete content","Copy bulat"],c:0},
+
+/* ADVANCED */
+{level:"ADVANCED",q:"11. Faktor utama scaling?",a:["Luck","System & volume","Follower sahaja","Trend"],c:1},
+{level:"ADVANCED",q:"12. High converting hook biasanya?",a:["General","Curiosity gap","Panjang","Storytelling lambat"],c:1},
+{level:"ADVANCED",q:"13. KPI utama affiliate?",a:["Follower","CTR + Conversion","Like","Share"],c:1},
+{level:"ADVANCED",q:"14. Winning product biasanya?",a:["Cheap","Problem-solution + demand","Random","Brand sahaja"],c:1},
+{level:"ADVANCED",q:"15. Affiliate berjaya fokus pada?",a:["Views","System repeatable","Trend sahaja","Live sahaja"],c:1}
+
+];
+
+const PER_PAGE = 5;
+let page = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function renderPage(){
+  const start = page * PER_PAGE;
+  const end = start + PER_PAGE;
+  const slice = quizData.slice(start, end);
+
+  const level = slice[0].level;
+
+  document.getElementById("content").innerHTML = `
+    <div class="level">${level} LEVEL</div>
+    ${slice.map((q,i)=>{
+      const idx = start+i;
+      return `
+      <div class="card">
+        <div class="q">${q.q}</div>
+        <div class="opts">
+          ${q.a.map((opt,j)=>`
+            <div class="opt ${answers[idx]===j?'selected':''}"
+              onclick="select(${idx},${j},this)">
+              ${String.fromCharCode(65+j)}. ${opt}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      `;
+    }).join("")}
+  `;
+
+  updateProgress();
+}
+
+function select(qIndex,aIndex,el){
+  answers[qIndex]=aIndex;
+  el.parentNode.querySelectorAll(".opt").forEach(o=>o.classList.remove("selected"));
+  el.classList.add("selected");
+}
+
+function nextPage(){
+  const start = page*PER_PAGE;
+  const end = start+PER_PAGE;
+
+  for(let i=start;i<end;i++){
+    if(answers[i]==null){
+      alert("Jawab semua dahulu");
+      return;
+    }
+  }
+
+  page++;
+
+  if(page*PER_PAGE < quizData.length){
+    renderPage();
+  } else {
+    showResult();
+  }
+}
+
+function updateProgress(){
+  const answered = answers.filter(a=>a!==null).length;
+  document.getElementById("progress").style.width =
+    (answered/quizData.length)*100 + "%";
+}
+
+function showResult(){
+  let score=0;
+  quizData.forEach((q,i)=>{
+    if(answers[i]===q.c) score++;
+  });
+
+  let percent = Math.round((score/quizData.length)*100);
+
+  document.getElementById("content").innerHTML = `
+    <div class="result">
+      <h2>Skor: ${percent}%</h2>
+      ${percent>=70
+        ? "<p class='pass'>🔥 Tahniah! Anda sudah di level Affiliate yang boleh scale.</p>"
+        : "<p class='fail'>💡 Sila cuba lagi. Perbaiki strategi dan ulang semula.</p>"
+      }
+      <hr>
+      ${quizData.map((q,i)=>`
+        <p>${q.q}<br><strong>${String.fromCharCode(65+q.c)}. ${q.a[q.c]}</strong></p>
+      `).join("")}
+    </div>
+  `;
+
+  document.querySelector(".footer").style.display="none";
+  document.getElementById("progress").style.width="100%";
+}
+
+renderPage();
+
+</script></body>
+</html>
